@@ -21,12 +21,29 @@ describe("outline editing", () => {
     const alice = await signedInUser(t, "alice@example.com");
     await alice.mutation(api.catalog.createSection, { title: "A" });
     const b = await alice.mutation(api.catalog.createSection, { title: "B" });
-    await alice.mutation(api.catalog.moveSection, { id: b, direction: "up" });
-    await alice.mutation(api.catalog.moveSection, { id: b, direction: "up" }); // already first: no-op
+    await alice.mutation(api.catalog.moveSection, { id: b, toIndex: 0 });
+    await alice.mutation(api.catalog.moveSection, { id: b, toIndex: -1 }); // already first: no-op
     await alice.mutation(api.catalog.renameSection, { id: b, title: "Bee" });
 
     const outline = await t.query(api.catalog.outline, {});
     expect(outline.map((s) => [s.title, s.slug])).toEqual([["Bee", "b"], ["A", "a"]]);
+  });
+
+  test("moves a feature any distance within its section", async () => {
+    const t = newTest();
+    const alice = await signedInUser(t, "alice@example.com");
+    const sectionId = await alice.mutation(api.catalog.createSection, { title: "S" });
+    const ids = [];
+    for (const title of ["A", "B", "C", "D"]) ids.push(await alice.mutation(api.catalog.createFeature, { sectionId, title }));
+    const titles = async () => (await t.query(api.catalog.outline, {}))[0].features.map((f) => f.title).join("");
+
+    await alice.mutation(api.catalog.moveFeature, { id: ids[0], toIndex: 2 });
+    expect(await titles()).toBe("BCAD");
+    await alice.mutation(api.catalog.moveFeature, { id: ids[3], toIndex: 0 });
+    expect(await titles()).toBe("DBCA");
+    await alice.mutation(api.catalog.moveFeature, { id: ids[3], toIndex: 99 });
+    expect(await titles()).toBe("BCAD");
+    await expect(t.mutation(api.catalog.moveFeature, { id: ids[0], toIndex: 0 })).rejects.toThrow();
   });
 
   test("adds a section right after another one", async () => {

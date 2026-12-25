@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { ArrowDownIcon, ArrowUpIcon, EllipsisIcon, ListPlusIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { toast } from "sonner";
 import { api } from "@convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { errorMessage } from "@/lib/errorMessage";
+import { useMoves } from "@/hooks/use-moves";
 import type { OutlineFeature, OutlineSection } from "@/lib/types";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { TitleDialog } from "./TitleDialog";
@@ -19,10 +18,10 @@ import { TitleDialog } from "./TitleDialog";
 type Dialog = "rename" | "add" | "addSection" | "delete" | null;
 
 /** Editor menu on a section heading: rename, add feature, move, delete. */
-export function SectionActions({ section, isFirst, isLast }: { section: OutlineSection; isFirst: boolean; isLast: boolean }) {
+export function SectionActions({ section, index, isLast }: { section: OutlineSection; index: number; isLast: boolean }) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const rename = useMutation(api.catalog.renameSection);
-  const move = useMutation(api.catalog.moveSection);
+  const { moveSection } = useMoves();
   const remove = useMutation(api.catalog.removeSection);
   const addFeature = useMutation(api.catalog.createFeature);
   const addSection = useMutation(api.catalog.createSection);
@@ -40,10 +39,10 @@ export function SectionActions({ section, isFirst, isLast }: { section: OutlineS
         <DropdownMenuItem onClick={() => setDialog("rename")}>
           <PencilIcon /> Rename
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={isFirst} onClick={() => run(move({ id: section._id, direction: "up" }))}>
+        <DropdownMenuItem disabled={index === 0} onClick={() => moveSection(section._id, index - 1)}>
           <ArrowUpIcon /> Move up
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={isLast} onClick={() => run(move({ id: section._id, direction: "down" }))}>
+        <DropdownMenuItem disabled={isLast} onClick={() => moveSection(section._id, index + 1)}>
           <ArrowDownIcon /> Move down
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -86,10 +85,10 @@ export function SectionActions({ section, isFirst, isLast }: { section: OutlineS
 }
 
 /** Editor menu on a feature heading: rename, move within its section, delete. */
-export function FeatureActions({ feature, isFirst, isLast }: { feature: OutlineFeature; isFirst: boolean; isLast: boolean }) {
+export function FeatureActions({ feature, index, isLast }: { feature: OutlineFeature; index: number; isLast: boolean }) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const rename = useMutation(api.catalog.renameFeature);
-  const move = useMutation(api.catalog.moveFeature);
+  const { moveFeature } = useMoves();
   const remove = useMutation(api.catalog.removeFeature);
   const close = (open: boolean) => !open && setDialog(null);
 
@@ -99,10 +98,10 @@ export function FeatureActions({ feature, isFirst, isLast }: { feature: OutlineF
         <DropdownMenuItem onClick={() => setDialog("rename")}>
           <PencilIcon /> Rename
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={isFirst} onClick={() => run(move({ id: feature._id, direction: "up" }))}>
+        <DropdownMenuItem disabled={index === 0} onClick={() => moveFeature(feature._id, index - 1)}>
           <ArrowUpIcon /> Move up
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={isLast} onClick={() => run(move({ id: feature._id, direction: "down" }))}>
+        <DropdownMenuItem disabled={isLast} onClick={() => moveFeature(feature._id, index + 1)}>
           <ArrowDownIcon /> Move down
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -156,8 +155,4 @@ function Menu({ label, children }: { label: string; children: React.ReactNode })
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
-
-function run(promise: Promise<unknown>) {
-  promise.catch((err) => toast.error(errorMessage(err)));
 }

@@ -46,7 +46,7 @@ function Site({ canEdit }: { canEdit: boolean }) {
   return (
     <TooltipProvider>
       <SidebarProvider>
-        <AppSidebar outline={outline} activeSection={activeSection} activeFeature={activeFeature} />
+        <AppSidebar outline={outline} activeSection={activeSection} activeFeature={activeFeature} canEdit={editing} />
         <SidebarInset className="min-w-0">
           <Header outline={outline} activeSection={activeSection} activeFeature={activeFeature} onSearch={() => setSearchOpen(true)} />
           <main className="mx-auto w-full max-w-[96rem] px-4 py-8 md:px-8">

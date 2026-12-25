@@ -26,7 +26,7 @@ export function Comparison({ outline, snippets, selected, canEdit }: Props) {
             <h2 id={`${section.slug}-title`} className="text-2xl font-semibold tracking-tight">
               {section.title}
             </h2>
-            {canEdit && <SectionActions section={section} isFirst={si === 0} isLast={si === outline.length - 1} />}
+            {canEdit && <SectionActions section={section} index={si} isLast={si === outline.length - 1} />}
           </div>
 
           {section.features.length === 0 && <p className="text-sm text-muted-foreground">No features yet.</p>}
@@ -39,7 +39,7 @@ export function Comparison({ outline, snippets, selected, canEdit }: Props) {
                     {feature.title}
                   </a>
                 </h3>
-                {canEdit && <FeatureActions feature={feature} isFirst={fi === 0} isLast={fi === section.features.length - 1} />}
+                {canEdit && <FeatureActions feature={feature} index={fi} isLast={fi === section.features.length - 1} />}
               </div>
               <div style={columns} className="grid gap-3 md:grid-cols-[repeat(var(--cols),minmax(0,1fr))]">
                 {selected.map((lang) => {

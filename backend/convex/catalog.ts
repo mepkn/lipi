@@ -54,12 +54,13 @@ export const renameSection = mutation({
   },
 });
 
+/** Moves a section to position `toIndex` (0 = first). */
 export const moveSection = mutation({
-  args: { id: v.id("sections"), direction: v.union(v.literal("up"), v.literal("down")) },
-  handler: async (ctx, { id, direction }) => {
+  args: { id: v.id("sections"), toIndex: v.number() },
+  handler: async (ctx, { id, toIndex }) => {
     await requireEditor(ctx);
     const all = await ctx.db.query("sections").withIndex("by_order").collect();
-    await renumber(ctx, all, moved(all, id, direction));
+    await renumber(ctx, all, moved(all, id, toIndex));
   },
 });
 
@@ -101,9 +102,10 @@ export const renameFeature = mutation({
   },
 });
 
+/** Moves a feature to position `toIndex` (0 = first) within its section. */
 export const moveFeature = mutation({
-  args: { id: v.id("features"), direction: v.union(v.literal("up"), v.literal("down")) },
-  handler: async (ctx, { id, direction }) => {
+  args: { id: v.id("features"), toIndex: v.number() },
+  handler: async (ctx, { id, toIndex }) => {
     await requireEditor(ctx);
     const feature = await ctx.db.get(id);
     if (!feature) throw new ConvexError("Feature not found.");
@@ -111,7 +113,7 @@ export const moveFeature = mutation({
       .query("features")
       .withIndex("by_section_order", (q) => q.eq("sectionId", feature.sectionId))
       .collect();
-    await renumber(ctx, siblings, moved(siblings, id, direction));
+    await renumber(ctx, siblings, moved(siblings, id, toIndex));
   },
 });
 
@@ -125,13 +127,11 @@ export const removeFeature = mutation({
 
 // ---- Helpers ----------------------------------------------------------------
 
-/** The ids of `sorted` with `id` swapped with its previous/next neighbour (unchanged at either end). */
-function moved<T extends { _id: string }>(sorted: T[], id: T["_id"], direction: "up" | "down"): T["_id"][] {
-  const ids = sorted.map((row) => row._id);
-  const i = ids.indexOf(id);
-  if (i === -1) throw new ConvexError("Not found.");
-  const j = direction === "up" ? i - 1 : i + 1;
-  if (j >= 0 && j < ids.length) [ids[i], ids[j]] = [ids[j], ids[i]];
+/** The ids of `sorted` with `id` moved to `toIndex` (past either end counts as that end). */
+function moved<T extends { _id: string }>(sorted: T[], id: T["_id"], toIndex: number): T["_id"][] {
+  if (!sorted.some((row) => row._id === id)) throw new ConvexError("Not found.");
+  const ids = sorted.map((row) => row._id).filter((other) => other !== id);
+  ids.splice(Math.max(0, toIndex), 0, id);
   return ids;
 }
 

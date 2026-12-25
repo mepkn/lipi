@@ -18,12 +18,12 @@ Live: https://lipi.pknspace.com
   snippets in a code editor. Sign-up asks for a 6-digit code sent by email, and
   "Forgot password?" resets the password with a code too. They can also mark a snippet "not applicable" with a reason,
   view history and restore old versions, and add, rename, reorder or delete sections and
-  features. Changes appear live in every open tab.
+  features. To reorder, drag them by their handles in the Contents sidebar. Changes appear live in every open tab.
 
 ## Stack
 
 React 19 · TypeScript · Vite · Tailwind CSS v4 · shadcn/ui (Base UI) · Convex ·
-`@convex-dev/auth` (Password provider) · Shiki (in the browser) · CodeMirror 6 · Vitest.
+`@convex-dev/auth` (Password provider) · Shiki (in the browser) · CodeMirror 6 · dnd-kit · Vitest.
 
 ## Development
 
